@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Surprise Final</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    background:#111;
+    overflow:hidden;
+    text-align:center;
+    color:white;
+    font-family:'Poppins', sans-serif;
+    transition:0.5s;
+}
+
+/* ===== FIRST PAGE ===== */
+.tube{
+    width:350px;
+    height:25px;
+    background:#444;
+    margin:120px auto 0;
+    border-radius:20px;
+    transition:0.3s;
+}
+.glow{
+    background:#fff8dc;
+    box-shadow:0 0 40px #fff8dc,0 0 80px #fffacd;
+}
+.rope{
+    width:4px;
+    height:120px;
+    background:white;
+    margin:0 auto;
+    position:relative;
+    transition:0.1s;
+    cursor:pointer;
+}
+.rope:after{
+    content:"";
+    display:block;
+    width:20px;
+    height:20px;
+    background:white;
+    border-radius:50%;
+    margin-left:-8px;
+}
+
+/* Love Rain */
+.loveDrop{
+    position:absolute;
+    top:-20px;
+    animation:fall linear infinite;
+}
+@keyframes fall{
+    to{ transform:translateY(110vh); opacity:0; }
+}
+
+/* Premium Button */
+#nextBtn{
+    display:none;
+    padding:15px 40px;
+    margin-top:40px;
+    font-size:20px;
+    cursor:pointer;
+    border:none;
+    border-radius:40px;
+    background:linear-gradient(45deg,#ff1493,#ff69b4);
+    color:white;
+    box-shadow:0 0 25px hotpink;
+    transition:0.3s;
+}
+#nextBtn:hover{
+    transform:scale(1.1);
+}
+
+/* ===== SECOND PAGE ===== */
+#lovePage{
+    display:none;
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100vh; /* viewport height fix */
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    overflow:auto; /* scrollable if needed */
+    color:white;
+    animation:fadeIn 1s ease;
+    padding-bottom:40px;
+}
+@keyframes fadeIn{
+    from{opacity:0;}
+    to{opacity:1;}
+}
+
+/* 3D Rose */
+.rose{
+    font-size:120px;
+    margin-top:40px;
+    animation:rotate3d 8s linear infinite;
+}
+@keyframes rotate3d{
+    from{transform:rotateY(0deg);}
+    to{transform:rotateY(360deg);}
+}
+
+/* Love Text */
+.loveText{
+    font-family:'Great Vibes', cursive;
+    font-size:5vw;       /* responsive font-size */
+    margin:20px auto;
+    max-width:90%;
+    line-height:1.4em;
+    word-wrap:break-word;
+    max-height:75vh;      /* landscape portrait safe */
+    overflow:auto;        /* scroll inside div if needed */
+}
+
+/* Responsive adjustments */
+@media screen and (max-width:480px){
+    .rose{
+        font-size:90px;
+        margin-top:20px;
+    }
+    .loveText{
+        font-size:6vw;
+        max-height:70vh;
+    }
+}
+
+/* Landscape fix */
+@media screen and (orientation: landscape){
+    .loveText{
+        font-size:4vw;
+        max-height:65vh;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="mainPage">
+    <div class="tube" id="tube"></div>
+    <div class="rope" id="rope"></div>
+    <button id="nextBtn" onclick="openLovePage()">Ekhane baby ❤️</button>
+</div>
+
+<div id="lovePage">
+    <div class="rose">🌹</div>
+    <div class="loveText" id="animatedText"></div>
+</div>
+
+<script>
+
+/* ===== ROPE DRAG SYSTEM ===== */
+const rope = document.getElementById("rope");
+const tube = document.getElementById("tube");
+let isDragging = false;
+let startY = 0;
+
+function start(e){
+    isDragging = true;
+    startY = e.clientY || e.touches[0].clientY;
+}
+function move(e){
+    if(!isDragging) return;
+    let currentY = e.clientY || e.touches[0].clientY;
+    let diff = currentY - startY;
+    if(diff > 0 && diff < 100){
+        rope.style.transform = `translateY(${diff}px)`;
+    }
+}
+function end(e){
+    if(!isDragging) return;
+    let endY = e.clientY || (e.changedTouches && e.changedTouches[0].clientY);
+    let diff = endY - startY;
+    rope.style.transform = "translateY(0px)";
+    isDragging = false;
+    if(diff > 60){
+        turnOn();
+    }
+}
+
+rope.addEventListener("mousedown", start);
+document.addEventListener("mousemove", move);
+document.addEventListener("mouseup", end);
+
+rope.addEventListener("touchstart", start);
+document.addEventListener("touchmove", move);
+document.addEventListener("touchend", end);
+
+/* ===== LIGHT ON & LOVE RAIN ===== */
+let rainStarted = false;
+
+function turnOn(){
+    tube.classList.add("glow");
+    document.body.style.background="#222";
+    document.getElementById("nextBtn").style.display="inline-block";
+
+    if(!rainStarted){
+        startLoveRain();
+        rainStarted = true;
+    }
+}
+
+function startLoveRain(){
+    setInterval(()=>{
+        let drop=document.createElement("div");
+        drop.className="loveDrop";
+        drop.innerHTML=Math.random()>0.5?"💖":"💕";
+        drop.style.left=Math.random()*100+"vw";
+        drop.style.fontSize=(Math.random()*20+15)+"px";
+        drop.style.animationDuration=(Math.random()*3+3)+"s";
+        document.body.appendChild(drop);
+        setTimeout(()=>drop.remove(),6000);
+    },250);
+}
+
+/* ===== OPEN SECOND PAGE ===== */
+function openLovePage(){
+    document.getElementById("mainPage").style.display="none";
+    document.getElementById("lovePage").style.display="block";
+    typeText();
+}
+
+/* ===== TYPING TEXT ===== */
+let message = "God has given you to me as the best gift of my life, and for that, I am grateful to Him. 💖\nYou are my precious baby, and if anything ever happened to you, I wouldn’t be able to bear it. I pray that you get well soon. 🌸\nLove you baby, more than you know.❤️";
+let i = 0;
+
+function typeText(){
+    if(i < message.length){
+        document.getElementById("animatedText").innerHTML += 
+            message.charAt(i) === "\n" ? "<br>" : message.charAt(i);
+        i++;
+        setTimeout(typeText,50);
+    }
+}
+
+</script>
+
+</body>
+</html>
